@@ -18,7 +18,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
           channel: 'stable'
           cache: true
 
@@ -28,11 +28,15 @@ jobs:
           if [ -f android/gradle/wrapper/gradle-wrapper.properties ]; then
             sed -i 's/gradle-[0-9.]*-all.zip/gradle-8.7-all.zip/g' android/gradle/wrapper/gradle-wrapper.properties
           fi
-          if [ -f android/settings.gradle ]; then
-            sed -i 's/com.android.application" version "[0-9.]*"/com.android.application" version "8.3.2"/g' android/settings.gradle
+          if [ -f android/app/build.gradle ]; then
+            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 35/g' android/app/build.gradle
+            sed -i 's/compileSdk flutter.compileSdkVersion/compileSdk 35/g' android/app/build.gradle
+            sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "25.1.8937393"/g' android/app/build.gradle
+            sed -i 's/ndkVersion flutter.ndkVersion/ndkVersion "25.1.8937393"/g' android/app/build.gradle
           fi
-          if [ -f android/build.gradle ]; then
-            sed -i 's/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.3.2/g' android/build.gradle
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 35/g' android/app/build.gradle.kts
+            sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "25.1.8937393"/g' android/app/build.gradle.kts
           fi
 
       - uses: actions/cache@v4
@@ -40,9 +44,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-8.7-${{ hashFiles('pubspec.yaml') }}
+          key: gradle-${{ runner.os }}-8.7-sdk35-${{ hashFiles('pubspec.yaml') }}
           restore-keys: |
-            gradle-${{ runner.os }}-8.7-
+            gradle-${{ runner.os }}-8.7-sdk35-
 
       - run: flutter pub get
 
